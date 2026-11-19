@@ -27,23 +27,24 @@ usual_clims = dict(
     Nm=                             dict(bounds=[1e-4, 3e-3],   show_as_log=True,   normalize_by=None), 
     hexose_exudation=               dict(bounds=[3e-14, 3e-12],  show_as_log=True,   normalize_by="length"),
     # raw_C_rhizodeposition=               dict(bounds=[3e-13, 5e-10],  show_as_log=True,   normalize_by="length"), # Not for Root-CyNAPS
-    net_mineral_N_uptake=               dict(bounds=[1e-12, 5e-10],  show_as_log=True,   normalize_by="length"),
+    net_mineral_N_uptake=               dict(bounds=[1e-12, 1e-9],  show_as_log=True,   normalize_by="length"),
     # net_mineral_N_uptake=               dict(bounds=[1e-11, 1.5e-10],  show_as_log=False,   normalize_by="length"), # RC outputs
     # hexose_exudation=               dict(bounds=[1e-14, 1e-10],  show_as_log=True,   normalize_by=None), # Not for Root-CyNAPS
     deficit_AA=               dict(bounds=[1e-13, 1e-9],  show_as_log=True,   normalize_by=None),
     deficit_hexose_root=               dict(bounds=[1e-14, 1e-10],  show_as_log=True,   normalize_by=None),
     AA=               dict(bounds=[1e-5, 1e-3],  show_as_log=True,   normalize_by=None),
     xylem_AA=               dict(bounds=[1e-5, 1e-3],  show_as_log=True,   normalize_by=None),
+    xylem_Nm=               dict(bounds=[1e-6, 1e-3],  show_as_log=True,   normalize_by=None),
     phloem_AA=               dict(bounds=[1e-6, 1e-4],  show_as_log=True,   normalize_by=None),
-    C_sucrose_root=               dict(bounds=[1e-6, 1e-3],  show_as_log=True,   normalize_by=None),
+    phloem_sucrose=               dict(bounds=[1e-6, 1e-3],  show_as_log=True,   normalize_by=None),
     # net_hexose_production_from_phloem=   dict(bounds=None,  show_as_log=False,   normalize_by="length"),
     import_Nm=                      dict(bounds=[1e-12, 5e-10],  show_as_log=True,   normalize_by="length"),
-    net_N_uptake=               dict(bounds=[1e-11, 1.5e-10],  show_as_log=False,   normalize_by="length"), # RC outputs
+    net_N_uptake=               dict(bounds=[1e-11, 3e-10],  show_as_log=True,   normalize_by="length"), # RC outputs
     # net_mineral_N_uptake=                  dict(bounds=[1e-12, 3.7e-10],  show_as_log=True,   normalize_by="length"),
     # diffusion_Nm_soil=              dict(bounds=None,  show_as_log=True,   normalize_by="length"),
     # diffusion_Nm_xylem=             dict(bounds=None,  show_as_log=False,   normalize_by="length"),
     # export_Nm=                      dict(bounds=[1e-12, 5e-10],  show_as_log=True,   normalize_by="length"),
-    radial_import_water_xylem=            dict(bounds=[1e-11, 3e-10],           show_as_log=False,  normalize_by="length"), #[3e-10, 6e-10] RC plots
+    radial_import_water_xylem=            dict(bounds=[1e-12, 5e-11],           show_as_log=True,  normalize_by="length"), #[3e-10, 6e-10] RC plots
     # radial_import_water_xylem=            dict(bounds=[1e-13, 6e-11],           show_as_log=True,  normalize_by="length"), #[3e-11, 5e-10]log, # WB plots
     radial_import_water_phloem=            dict(bounds=[-1e-9, 1e-9],           show_as_log=False,  normalize_by="length"), #[1e-22, 1e-12],
     C_hexose_root=                  dict(bounds=[1e-5, 1e-2],   show_as_log=True,   normalize_by=None), #prev LU
@@ -78,7 +79,7 @@ usual_clims = dict(
     # Cv_hexose_root=          dict(bounds=[1, 5000],           show_as_log=True,   normalize_by=None), # Not for Root-CyNAPS
     # amino_acids_consumption_by_growth=          dict(bounds=[1e-14, 1e-10],           show_as_log=True,   normalize_by=None), # Not for Root-CyNAPS
 )
-plotted_property_continuous = "xylem_pressure_out"
+plotted_property_continuous = "xylem_Nm"
 
 xarray_focus_variables = []
 xarray_exclude_variables = ["adventitious_to_emerge", "xylem_vessel_radii", "phloem_vessel_radii"] # Cannot be included as they are lists
@@ -802,7 +803,7 @@ class Logger:
         
 
     def write_to_disk(self, xarray_list, custom_name=None):
-        interstitial_dataset = xr.concat(xarray_list, dim="t")
+        interstitial_dataset = xr.concat(xarray_list, dim="t", join='outer')
         if custom_name:
             interstitial_dataset.to_netcdf(
                 os.path.join(self.MTG_properties_raw_dirpath, custom_name))

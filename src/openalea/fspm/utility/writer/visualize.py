@@ -981,7 +981,8 @@ def standalone_mtg_to_gltf(root=None, soil=None, shoot=None, plotted_property="C
                 "small_height": [960, 1280]}
     
     if recording_off_screen:
-        pv.start_xvfb()
+        # pv.start_xvfb()
+        pv.OFF_SCREEN = True
 
     plotter = pv.Plotter(off_screen=recording_off_screen, window_size=sizes["portrait"], lighting="three lights")
     plotter.set_background(background_color)
@@ -1023,16 +1024,16 @@ def standalone_mtg_to_gltf(root=None, soil=None, shoot=None, plotted_property="C
                                             cmap_property="mineral_N_net_mineralization")
             soil_grid_in_scene = plotter.add_mesh(soil_grid, cmap="cool", show_edges=False, specular=1.,
                                                             opacity=0.1)
-
-    if shoot is not None:
+    plot_shoot = False
+    if shoot is not None and plot_shoot:
         for vid in shoot.keys():
             double_sided_mesh = make_double_sided(shoot[vid])
             plotter.add_mesh(double_sided_mesh, color="lightgreen", show_edges=False, specular=1., culling='none')
     
-    plotter.update()
+    # plotter.update()
     
     export_scene_to_gltf(output_path=output_file_path,
-                                    plotter=plotter, clim=clim, parallel_compression=parallel_compression, colormap=root_colormap, log_scale=log_scale)
+                                    plotter=plotter, off_screen=recording_off_screen, clim=clim, parallel_compression=parallel_compression, colormap=root_colormap, log_scale=log_scale)
     
 def make_double_sided(mesh):
     # Create a copy of the mesh with inverted normals

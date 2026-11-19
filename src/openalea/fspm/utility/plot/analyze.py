@@ -1082,16 +1082,18 @@ def analyze_data(scenarios, outputs_dirpath, inputs_dirpath, target_folder_key=N
         # unit = ["mol.g-1", "mol.g-1"]
         # plotted_properties = ["raw_C_rhizodeposition", "net_mineral_N_uptake"]
         # unit = ["mol.s-1.m-1"] * 2
-        plotted_properties = ["radial_import_water_xylem", "diffusion_AA_soil"]
-        unit = ["m3.s-1.m-1", "mol.s-1.m-1"]
+        plotted_properties = ["net_mineral_N_uptake", "radial_import_water_xylem", "hexose_exudation"]
+        unit = ["mol.s-1.m-1", "m3.s-1.m-1", "mol.s-1.m-1"]
+        cmap="jet"
 
         for k, prop_name in enumerate(plotted_properties):
             custom_colorbar(folderpath=imagesdir, label=prop_name, vmin=usual_clims[prop_name]["bounds"][0], vmax=usual_clims[prop_name]["bounds"][1], 
-                            colormap="jet", vertical=True, log_scale=usual_clims[prop_name]["show_as_log"], filename=f"{prop_name}_colorbar.png", unit=unit[k])
+                            colormap=cmap, vertical=True, log_scale=usual_clims[prop_name]["show_as_log"], filename=f"{prop_name}_colorbar.png", unit=unit[k])
         plot_every = 1
         tmin, tmax = 1518, 2500
         file_list = [f for f in os.listdir(outputdir) if f.endswith(".pckl")]
-        systematic_plots = (0, len(file_list)-1, file_list.index("data_480.pckl"), file_list.index("data_1368.pckl"), file_list.index("data_2400.pckl"))
+        # systematic_plots = (0, len(file_list)-1, file_list.index("data_480.pckl"), file_list.index("data_1368.pckl"), file_list.index("data_2400.pckl"))
+        systematic_plots = ()
         for i, file in enumerate(file_list):
             time = int(file.split('.')[0].split('_')[1])
             if time >= tmin and time <= tmax:
@@ -1103,7 +1105,7 @@ def analyze_data(scenarios, outputs_dirpath, inputs_dirpath, target_folder_key=N
 
                     for prop_name in plotted_properties:
                         standalone_mtg_to_gltf(root=data_structures["root"], shoot=data_structures["shoot"], plotted_property=prop_name, 
-                            output_file_path=os.path.join(imagesdir, f"{prop_name}_{time:04d}.gltf"),
+                            output_file_path=os.path.join(imagesdir, f"{prop_name}_{time:04d}.gltf"), root_colormap=cmap,
                             clim=usual_clims[prop_name]["bounds"], log_scale=usual_clims[prop_name]["show_as_log"], normalize_by=usual_clims[prop_name]["normalize_by"],
                             )
 
@@ -3358,7 +3360,7 @@ class WB:
         #                                         discrete=discrete, s=s, xlog=xlog, name_suffix=name_suffix, to_xunit="cm", xlim=xlim, to_yunit="nmol/(cm.h)", ylim=ylim, figsize=figsize, show_correlation=correlations)
         # fig, ax = XarrayPlotting.scatter_xarray(scenario_datasets, outputs_dirpath=outputs_path, x="distance_from_tip", y="C_hexose_root", c=c, 
         #                                         discrete=discrete, s=s, xlog=xlog, name_suffix=name_suffix, to_xunit="cm", xlim=xlim, to_yunit="mmol/g", ylim=ylim, figsize=figsize, show_correlation=correlations)
-        # fig, ax = XarrayPlotting.scatter_xarray(scenario_datasets, outputs_dirpath=outputs_path, x="distance_from_tip", y="C_sucrose_root", c=c, 
+        # fig, ax = XarrayPlotting.scatter_xarray(scenario_datasets, outputs_dirpath=outputs_path, x="distance_from_tip", y="phloem_sucrose", c=c, 
         #                                         discrete=discrete, s=s, xlog=xlog, name_suffix=name_suffix, to_xunit="cm", xlim=xlim, to_yunit="mmol/g", ylim=ylim, figsize=figsize, show_correlation=correlations)
         # fig, ax = XarrayPlotting.scatter_xarray(scenario_datasets, outputs_dirpath=outputs_path, x="distance_from_tip", y="xylem_Nm", c=c, 
         #                                         discrete=discrete, s=s, xlog=xlog, name_suffix=name_suffix, to_xunit="cm", xlim=xlim, to_yunit="mmol/g", ylim=ylim, figsize=figsize, show_correlation=correlations)
@@ -4159,7 +4161,7 @@ class WB:
         maintenance_respiration_C = dataset["maintenance_respiration"].sum(dim="vid") * 1e6 * 3600
         N_metabolic_respiration_C = dataset["N_metabolic_respiration"].sum(dim="vid") * 1e6 * 3600
         root_struct_mass_produced_C = dataset["struct_mass_produced"].sum(dim="vid") * 1e6 * 0.44 / 12.01
-        Labile_C = Indicators.compute(d=dataset, formula="living_struct_mass*(6*(C_hexose_root + C_hexose_reserve) + 12*C_sucrose_root + 5*(AA + phloem_AA + xylem_AA))").sum(dim="vid") * 1e6
+        Labile_C = Indicators.compute(d=dataset, formula="living_struct_mass*(6*(C_hexose_root + C_hexose_reserve) + 12*phloem_sucrose + 5*(AA + phloem_AA + xylem_AA))").sum(dim="vid") * 1e6
         Labile_C_deficit = Indicators.compute(d=dataset, formula=" - 6*3600*deficit_hexose_root - 5*3600*deficit_AA").sum(dim="vid") * 1e6
 
         # Daily sum
